@@ -12,14 +12,21 @@ input{display:block;width:100%;box-sizing:border-box;font:inherit;margin:8px 0 1
 button,input::file-selector-button{background:#08695f;color:white;border:0;border-radius:9px;padding:12px 18px;font:inherit;cursor:pointer;margin-right:12px}
 button:disabled{opacity:.55}summary{cursor:pointer}p{color:#465b70}article{border-top:1px solid #e4eaef;padding:10px 0;white-space:pre-wrap}b{display:block;font-size:14px;color:#08695f}mark{background:#ffe5a0}
 #options{border:0;border-top:1px solid #dce3e9;border-radius:0;padding:12px 0 0;margin:14px 0 0}small{color:#465b70}#options summary{font-size:14px}input::file-selector-button{padding:14px 24px;font-weight:600}
+.pick{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0}
+.action{display:inline-block;position:relative;background:#08695f;color:white;font-weight:600;padding:13px 20px;border-radius:9px}
+.action:focus-within{outline:3px solid #459dce;outline-offset:3px}
+#file{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+#current{flex:1 1 155px;min-width:0;overflow-wrap:anywhere}
+#phase{display:block;color:#08695f}
 </style>
 <header>▤　ФАЙЛЫ　 /　 ЛОКАЛЬНО</header>
 <h1>Word Check</h1>
 <p>Проверка содержимого документов</p>
 <p>Файл остаётся в браузере. Без отправки документа и изменений оригинала.</p>
 <form>
-<label><strong>DOCX · XLSX · PPTX · ODT · PDF — до 20 MB</strong>
-<input type=file id=file accept=".docx,.xlsx,.pptx,.odt,.pdf"></label>
+<strong>DOCX · XLSX · PPTX · ODT · PDF — до 20 MB</strong>
+<div class="pick"><label><span class="action"><input type=file id=file accept=".docx,.xlsx,.pptx,.odt,.pdf"><span id="choose">Выбрать файл</span></span></label>
+<div id="current" aria-live="polite"><bdi id="filename">Файл не выбран</bdi><small id="phase"></small></div></div>
 <small>Проверка начнётся автоматически. Текст и внутренние данные покажем отдельно.</small>
 <details id=options><summary>Дополнительные настройки</summary>
 <label><input id=ocr type=checkbox style="display:inline;width:auto;margin:12px 6px 0 0">Распознавать текст на сканах и изображениях</label>
@@ -392,13 +399,15 @@ if(basic){
 }
 $('#file').onchange=async function(){
  const f=this.files[0],status=$('#state')
- $('main').replaceChildren();status.textContent=''
  if(!f)return
+ $('main').replaceChildren();status.textContent=''
+ $('#filename').textContent=f.name;$('#phase').textContent='Идёт проверка…';$('#choose').textContent='Выбрать файл'
  this.disabled=true;$('#ocr').disabled=true;status.textContent='Проверяю внутренние файлы…'
  try{
   await audit(f)
+  $('#phase').textContent='Проверка завершена'
   status.textContent=f.name+' · '+f.size.toLocaleString('ru')+' байт · изменён '+new Date(f.lastModified).toLocaleString('ru')
- }catch(e){$('main').replaceChildren();status.textContent=e.constructor===Error?e.message:'Не удалось прочитать файл. Проверьте архив и версию браузера.'}
- finally{this.disabled=false;$('#ocr').disabled=basic;this.value=''}
+ }catch(e){$('#phase').textContent='Не удалось проверить';$('main').replaceChildren();status.textContent=e.constructor===Error?e.message:'Не удалось прочитать файл. Проверьте архив и версию браузера.'}
+ finally{$('#choose').textContent='Выбрать другой файл';this.disabled=false;$('#ocr').disabled=basic;this.value=''}
 }
 </script></html>
