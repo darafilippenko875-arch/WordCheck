@@ -16,7 +16,7 @@ button:disabled{opacity:.55}summary{cursor:pointer}p{color:#465b70}article{borde
 <h1>Word Check</h1>
 <p>Проверка содержимого документов</p>
 <p>Файл остаётся в браузере. Без отправки документа и изменений оригинала.</p>
-<form><label><strong>DOCX · XLSX · PPTX · ODT · PDF — до 20 МиБ</strong><input type=file id=file accept=".docx,.xlsx,.pptx,.odt,.pdf"></label>
+<form><div id="mode" style="border-left:4px solid #08695f;background:#eef8f6;padding:12px 16px;margin-bottom:16px"><b id="edition" style="font-size:17px">Полная версия</b><span id="features">Можно проверять PDF и свойства изображений. Для чтения текста на скриншотах и сканах включите распознавание ниже.</span></div><label><strong>DOCX · XLSX · PPTX · ODT · PDF — до 20 МиБ</strong><input type=file id=file accept=".docx,.xlsx,.pptx,.odt,.pdf"></label>
 Проверка начнётся автоматически. Совпадения в тексте работы показаны отдельно.<p><label><input id=ocr type=checkbox style="display:inline;width:auto;margin:0 6px">Распознавать текст на изображениях и страницах PDF</label><br><small>Русский и английский · медленнее · до 12 изображений или страниц. Включите перед выбором файла.</small></p></form>
 <div role=status id=state></div><main></main>
 <h3>Что ищет Word Check</h3>
@@ -25,7 +25,7 @@ button:disabled{opacity:.55}summary{cursor:pointer}p{color:#465b70}article{borde
 <p>В пакетах Office и ODT проверяются имена файлов, XML и RELS в UTF-8. Ссылки и их адреса могут быть отдельными записями. OCR может повторять текстовый слой PDF. Встроенный список включает Codex, OpenAI, ChatGPT, Claude, Anthropic, Copilot, Gemini, DeepSeek, Perplexity, Cursor AI, Mistral AI, Grok, GigaChat, YandexGPT и обозначения GPT. Некоторые названия многозначны.</p>
 <p>Для ZIP проверяются каталог и локальные заголовки всех записей, размеры, границы и CRC-32. Поддерживаются обычные ZIP с методами Store и Deflate без шифрования, ZIP64 и разделения на тома. До 2000 записей, 16 МиБ на запись, 64 МиБ суммарно с вложениями. Проверяются два уровня вложений. В OLE ищется непрерывно записанный ZIP. Остальные потоки OLE, фрагментированные пакеты и нестандартные данные дополнительных полей ZIP не интерпретируются.</p>
 <p>Правки — только сохранённые в документе, без облачной истории. Скрытие Word учитывает прямое форматирование и основные цепочки стилей. Отображение в редакторе может отличаться. В PDF проверяются извлечённый текст, свойства, аннотации и вложения. Видимость слоёв PDF не определяется. Внешние ссылки не открываются. Распознавание может ошибаться. Нет совпадений ≠ ИИ не использовался.</p>
-<p>PDF.js, exifr и Tesseract загружаются с этого сайта по необходимости. Для PDF, свойств изображений и распознавания откройте <a href="https://wordcheck-online.netlify.app/" rel="noreferrer">полную версию Word Check</a>. Эти модули недоступны при открытии HTML с диска и на GitHub Pages.</p></details>
+</details>
 <script>
 const $=s=>document.querySelector(s), M=1048576
 function check(ok,msg='Повреждённый или неподдерживаемый файл. Проверьте формат, целостность и защиту паролем.'){if(!ok)throw Error(msg)}
@@ -374,11 +374,17 @@ async function audit(file){
   }
  })
 }
-if(location.protocol==='file:'||location.hostname.endsWith('.github.io')){
+const basic=location.protocol==='file:'||location.hostname.endsWith('.github.io')
+if(basic){
+ $('#edition').textContent='Базовая версия'
+ $('#features').textContent='Для PDF, свойств изображений и распознавания текста перейдите в полную версию и выберите файл там.'
+ $('#file').accept='.docx,.xlsx,.pptx,.odt'
+ $('form strong').textContent='DOCX · XLSX · PPTX · ODT — до 20 МиБ'
  $('#ocr').disabled=true
- const info=document.createElement('p'),a=document.createElement('a')
- a.href='https://wordcheck-online.netlify.app/';a.rel='noreferrer';a.textContent='Открыть полную версию для PDF, метаданных изображений и OCR'
- info.append(a);$('form').after(info)
+ $('#ocr').closest('p').hidden=true
+ const link=document.createElement('a')
+ link.href='https://wordcheck-online.netlify.app/';link.rel='noreferrer';link.textContent='Открыть полную версию Word Check →'
+ link.style.display='block';$('#mode').append(link)
 }
 $('#file').onchange=async function(){
  const f=this.files[0],status=$('#state')
@@ -389,6 +395,6 @@ $('#file').onchange=async function(){
   await audit(f)
   status.textContent=f.name+' · '+f.size.toLocaleString('ru')+' байт · изменён '+new Date(f.lastModified).toLocaleString('ru')
  }catch(e){$('main').replaceChildren();status.textContent=e.constructor===Error?e.message:'Не удалось прочитать файл. Проверьте архив и версию браузера.'}
- finally{this.disabled=false;$('#ocr').disabled=location.protocol==='file:'||location.hostname.endsWith('.github.io');this.value=''}
+ finally{this.disabled=false;$('#ocr').disabled=basic;this.value=''}
 }
 </script></html>
