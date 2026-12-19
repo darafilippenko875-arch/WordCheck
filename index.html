@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Проверка DOCX</title>
+<title>Word Check — проверка документов Word</title>
 <style>
 body{margin:6vh auto;padding:0 5%;max-width:820px;background:#f3f5f8;color:#182d42;font:16px/1.5 system-ui;overflow-wrap:anywhere}
 header,summary{font-weight:650;color:#08695f}header{letter-spacing:2px;font-size:13px}
@@ -13,12 +13,13 @@ button,input::file-selector-button{background:#08695f;color:white;border:0;borde
 button:disabled{opacity:.55}summary{cursor:pointer}p{color:#465b70}article{border-top:1px solid #e4eaef;padding:10px 0;white-space:pre-wrap}b{display:block;font-size:14px;color:#08695f}mark{background:#ffe5a0}
 </style>
 <header>▤　DOCX　 /　 ЛОКАЛЬНО</header>
-<h1>Проверка отчёта Word</h1>
+<h1>Word Check</h1>
+<p>Проверка содержимого документов Word</p>
 <p>Файл остаётся в браузере. Без отправки, изменений и ИИ.</p>
 <form><label><strong>Выберите DOCX до 20 МиБ</strong><input type=file id=file accept=".docx"></label>
 Проверка начнётся автоматически. Совпадения в тексте работы показаны отдельно.</form>
 <div role=status id=state></div><main></main>
-<h3>Что ищет WordCheck</h3>
+<h3>Что ищет Word Check</h3>
 <p>Явные названия ИИ-сервисов в свойствах, стилях, ссылках, комментариях, правках, скрытом тексте и других служебных данных. Название в ссылке или стиле само по себе не подтверждает использование сервиса, загрузку документа или авторство.</p>
 <details><summary>Охват и ограничения</summary>
 <p>Проверяются имена файлов, XML и RELS в UTF-8. Встроенный список включает Codex, OpenAI, ChatGPT, Claude, Anthropic, Copilot, Gemini, DeepSeek, Perplexity, Cursor AI, Mistral AI, Grok, GigaChat, YandexGPT и обозначения GPT. Некоторые названия многозначны.</p>
