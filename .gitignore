@@ -2,3 +2,5 @@
 !.gitignore
 !index.html
 !.nojekyll
+!netlify.toml
+!build.py
