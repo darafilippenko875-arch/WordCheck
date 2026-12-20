@@ -378,7 +378,9 @@ async function audit(file){
  put(overview,'strong',counts[7]?'Проверка с ограничениями':'Проверка завершена')
  put(overview,'p','Внутренние совпадения · '+counts[0]+'　 В тексте · '+counts[8]+'　 Пропуски · '+counts[7])
  put(overview,'small','ZIP · '+counts[9]+' записей　 XML · '+counts[6]+'　 PDF · '+counts[15]+' стр.　 Правки · '+counts[3]+'　 Скрытие · '+counts[4]+'　 Вложения · '+counts[12])
- ;[0,8,7,1,2,3,4,5,10,11,12,13,14,15,9,6].forEach(i=>{const title=titles[i]
+ const priority=[8,7,6,9,1,5,2,3,4,10,11,12,13,14,15]
+ const order=[0,...priority.filter(i=>counts[i]),...priority.filter(i=>!counts[i])]
+ order.forEach(i=>{const title=titles[i]
   const panel=put($('main'),i?'details':'section');if((i===8||i===7)&&counts[i])panel.open=true
   put(panel,i?'summary':'strong',title+' · '+counts[i]+(counts[i]>150?' (первые 150)':''))
   if(!i&&!counts[i])put(panel,'p','В проверенных служебных данных нет явных названий из списка. Это не исключает использование ИИ.')
