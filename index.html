@@ -118,6 +118,14 @@ async function audit(file){
  function scan(label,value,group=0){
   let m=signature.exec(value)
   if(!m&&value.includes('%'))try{value=decodeURIComponent(value);m=signature.exec(value)}catch{}
+  if(m&&group===8){
+   const hits=[]
+   for(const hit of value.matchAll(new RegExp(signature.source,'giu'))){
+    if(++counts[8]<=150)hits.push([hit.index,hit[0].length])
+   }
+   if(hits.length)rows[8].push([label,value,hits])
+   return
+  }
   if(m)for(const hit of value.matchAll(new RegExp(signature.source,'giu'))){
    if(counts[group]>=150){counts[group]++;continue}
    add(group,hit[0]+' · '+label+' · поз. '+(hit.index+1),value.slice(Math.max(0,hit.index-65),hit.index+110))
@@ -355,7 +363,7 @@ async function audit(file){
     }
     return
    }
-   if(w&&['tab','br','cr'].includes(k))flush()
+   if(w&&['tab','br','cr'].includes(k)&&run)run+=k==='tab'?'\t':'\n'
    for(let a=e.firstChild;a;a=a.nextSibling){
     if(a.nodeType===1)visit(a,depth+1,scope,context)
     else if([3,4,7,8].includes(a.nodeType)&&a.nodeValue.trim()){
@@ -382,10 +390,20 @@ async function audit(file){
  const order=[0,...priority.filter(i=>counts[i]),...priority.filter(i=>!counts[i])]
  order.forEach(i=>{const title=titles[i]
   const panel=put($('main'),i?'details':'section');if((i===8||i===7)&&counts[i])panel.open=true
-  put(panel,i?'summary':'strong',title+' · '+counts[i]+(counts[i]>150?' (первые 150)':''))
+  put(panel,i?'summary':'strong',title+' · '+counts[i]+(i===8?' совп. · показано фрагментов · '+rows[i].length:'')+(counts[i]>150?' (первые 150)':''))
   if(!i&&!counts[i])put(panel,'p','В проверенных служебных данных нет явных названий из списка. Это не исключает использование ИИ.')
-  for(const [label,value] of rows[i]){
-   const line=put(panel,'article');put(line,'b',label);line.append(value)
+  for(const [label,value,hits] of rows[i]){
+   const line=put(panel,'article');if(!hits){put(line,'b',label);line.append(value);continue}
+   put(line,'b',label+' · поз. '+hits.map(([p])=>p+1).join(', '))
+   const excerpt=put(line,'div')
+   excerpt.style.whiteSpace='pre-wrap'
+   let end=0
+   for(const [p,size] of hits){
+    excerpt.append(value.slice(end,p))
+    put(excerpt,'mark',value.slice(p,p+size))
+    end=p+size
+   }
+   excerpt.append(value.slice(end))
   }
  })
 }
